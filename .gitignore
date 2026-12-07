@@ -1,0 +1,10 @@
+bin/
+out/
+*.class
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
