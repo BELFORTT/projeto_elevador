@@ -1,0 +1,5 @@
+tipo,pavimento,sentido
+INTERNA,8,
+EXTERNA,3,SUBINDO
+INTERNA,1,
+EXTERNA,7,DESCENDO
