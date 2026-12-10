@@ -8,15 +8,19 @@ public class CentralDeComunicacao {
     private final ComandoElevador comandoElevador;
 
     public CentralDeComunicacao(ComandoElevador comandoElevador) {
-        this.comandoElevador = Objects.requireNonNull(comandoElevador);
+        this.comandoElevador = Objects.requireNonNull(
+                comandoElevador,
+                "O comando do elevador não pode ser nulo."
+        );
     }
 
     public void chamarElevador(int andar, Direcao direcao) {
 
-        if (direcao != Direcao.SUBINDO &&
-            direcao != Direcao.DESCENDO) {
+        if (direcao == null ||
+                (direcao != Direcao.SUBINDO &&
+                 direcao != Direcao.DESCENDO)) {
             throw new IllegalArgumentException(
-                "A chamada externa deve ser SUBINDO ou DESCENDO."
+                    "A chamada externa deve ser SUBINDO ou DESCENDO."
             );
         }
 

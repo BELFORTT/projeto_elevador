@@ -1,3 +1,4 @@
+
 package br.edu.ifpb.elevador.model;
 
 import java.util.ArrayList;
@@ -8,31 +9,40 @@ import br.edu.ifpb.elevador.state.EstadoElevador;
 import br.edu.ifpb.elevador.state.EstadoParado;
 
 public class Elevador {
+
     private final int andarMinimo;
     private final int andarMaximo;
     private int andarAtual;
+
     private final Porta porta;
     private EstadoElevador estado;
+
     private final List<Requisicao> requisicoesPendentes;
+    private long proximaOrdemChegada;
 
     public Elevador(int quantidadePavimentos, int andarInicial) {
+
         if (quantidadePavimentos < 1) {
             throw new IllegalArgumentException(
-                    "A quantidade de pavimentos deve ser positiva");
+                    "A quantidade de pavimentos deve ser positiva.");
         }
 
         if (andarInicial < 0 || andarInicial >= quantidadePavimentos) {
             throw new IllegalArgumentException(
-                    "Andar inicial inválido");
+                    "Andar inicial inválido.");
         }
 
         this.andarMinimo = 0;
         this.andarMaximo = quantidadePavimentos - 1;
         this.andarAtual = andarInicial;
+
         this.porta = new Porta();
         this.porta.abrir();
-        this.estado = new EstadoParado(this);
+
         this.requisicoesPendentes = new ArrayList<>();
+        this.proximaOrdemChegada = 1;
+
+        this.estado = new EstadoParado(this);
     }
 
     public int getAndarAtual() {
@@ -60,33 +70,87 @@ public class Elevador {
     }
 
     public void setAndarAtual(int andar) {
-        if (andar < andarMinimo || andar > andarMaximo) {
-            throw new IllegalArgumentException("Andar inválido");
-        }
-
+        validarAndar(andar);
         this.andarAtual = andar;
     }
 
     public void setEstado(EstadoElevador estado) {
         if (estado == null) {
             throw new IllegalArgumentException(
-                    "O estado não pode ser nulo");
+                    "O estado não pode ser nulo.");
         }
 
         this.estado = estado;
     }
 
+    public void solicitarAndar(int andar) {
+        estado.solicitarAndar(andar);
+    }
+
+    public void chamarElevador(int andar, Direcao direcao) {
+        estado.chamarElevador(andar, direcao);
+    }
+
+    public void abrirPorta() {
+        estado.abrirPorta();
+    }
+
+    public void fecharPorta() {
+        estado.fecharPorta();
+    }
+
+    public void registrarRequisicaoInterna(int andar) {
+        validarAndar(andar);
+
+        Requisicao requisicao = new Requisicao(
+                andar,
+                Direcao.NENHUMA,
+                true,
+                proximaOrdemChegada++
+        );
+
+        adicionarRequisicao(requisicao);
+    }
+
+    public void registrarRequisicaoExterna(int andar, Direcao direcao) {
+        validarAndar(andar);
+
+        if (direcao == null ||
+                (direcao != Direcao.SUBINDO &&
+                 direcao != Direcao.DESCENDO)) {
+
+            throw new IllegalArgumentException(
+                    "A direção da chamada externa deve ser SUBINDO ou DESCENDO.");
+        }
+
+        Requisicao requisicao = new Requisicao(
+                andar,
+                direcao,
+                false,
+                proximaOrdemChegada++
+        );
+
+        adicionarRequisicao(requisicao);
+    }
+
     public void adicionarRequisicao(Requisicao requisicao) {
         if (requisicao == null) {
             throw new IllegalArgumentException(
-                    "A requisição não pode ser nula");
+                    "A requisição não pode ser nula.");
         }
 
+        validarAndar(requisicao.getAndar());
         requisicoesPendentes.add(requisicao);
     }
 
     public void removerRequisicao(Requisicao requisicao) {
         requisicoesPendentes.remove(requisicao);
     }
-    
+
+    private void validarAndar(int andar) {
+        if (andar < andarMinimo || andar > andarMaximo) {
+            throw new IllegalArgumentException(
+                    "Andar inválido: " + andar);
+        }
+    }
 }

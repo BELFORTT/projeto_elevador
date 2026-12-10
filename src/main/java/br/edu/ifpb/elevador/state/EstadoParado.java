@@ -1,4 +1,3 @@
-
 package br.edu.ifpb.elevador.state;
 
 import br.edu.ifpb.elevador.model.Direcao;
@@ -10,7 +9,8 @@ public class EstadoParado implements EstadoElevador {
 
     public EstadoParado(Elevador elevador) {
         if (elevador == null) {
-            throw new IllegalArgumentException("O elevador não pode ser nulo");
+            throw new IllegalArgumentException(
+                    "O elevador não pode ser nulo.");
         }
 
         this.elevador = elevador;
@@ -18,12 +18,13 @@ public class EstadoParado implements EstadoElevador {
 
     @Override
     public void solicitarAndar(int andar) {
-        
+        elevador.registrarRequisicaoInterna(andar);
     }
 
     @Override
     public void chamarElevador(int andar, Direcao direcao) {
-       
+        elevador.registrarRequisicaoExterna(andar, direcao);
+    }
 
     @Override
     public void abrirPorta() {
