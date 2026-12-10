@@ -1,10 +1,10 @@
-
 package br.edu.ifpb.elevador.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import br.edu.ifpb.elevador.observer.ObservadorElevador;
 import br.edu.ifpb.elevador.state.EstadoElevador;
 import br.edu.ifpb.elevador.state.EstadoParado;
 
@@ -18,6 +18,8 @@ public class Elevador {
     private EstadoElevador estado;
 
     private final List<Requisicao> requisicoesPendentes;
+    private final List<ObservadorElevador> observadores;
+
     private long proximaOrdemChegada;
 
     public Elevador(int quantidadePavimentos, int andarInicial) {
@@ -40,6 +42,8 @@ public class Elevador {
         this.porta.abrir();
 
         this.requisicoesPendentes = new ArrayList<>();
+        this.observadores = new ArrayList<>();
+
         this.proximaOrdemChegada = 1;
 
         this.estado = new EstadoParado(this);
@@ -57,8 +61,8 @@ public class Elevador {
         return andarMaximo;
     }
 
-    public Porta getPorta() {
-        return porta;
+    public boolean isPortaAberta() {
+        return porta.isAberta();
     }
 
     public EstadoElevador getEstado() {
@@ -71,16 +75,30 @@ public class Elevador {
 
     public void setAndarAtual(int andar) {
         validarAndar(andar);
+
+        if (this.andarAtual == andar) {
+            return;
+        }
+
         this.andarAtual = andar;
+        notificarObservadores();
     }
 
     public void setEstado(EstadoElevador estado) {
+
         if (estado == null) {
             throw new IllegalArgumentException(
                     "O estado não pode ser nulo.");
         }
 
+        String estadoAnterior = this.estado.getDescricao();
+        String novoEstado = estado.getDescricao();
+
         this.estado = estado;
+
+        if (!estadoAnterior.equals(novoEstado)) {
+            notificarObservadores();
+        }
     }
 
     public void solicitarAndar(int andar) {
@@ -99,6 +117,14 @@ public class Elevador {
         estado.fecharPorta();
     }
 
+    public void abrirPortaFisicamente() {
+        porta.abrir();
+    }
+
+    public void fecharPortaFisicamente() {
+        porta.fechar();
+    }
+
     public void registrarRequisicaoInterna(int andar) {
         validarAndar(andar);
 
@@ -106,8 +132,7 @@ public class Elevador {
                 andar,
                 Direcao.NENHUMA,
                 true,
-                proximaOrdemChegada++
-        );
+                proximaOrdemChegada++);
 
         adicionarRequisicao(requisicao);
     }
@@ -117,7 +142,7 @@ public class Elevador {
 
         if (direcao == null ||
                 (direcao != Direcao.SUBINDO &&
-                 direcao != Direcao.DESCENDO)) {
+                        direcao != Direcao.DESCENDO)) {
 
             throw new IllegalArgumentException(
                     "A direção da chamada externa deve ser SUBINDO ou DESCENDO.");
@@ -127,19 +152,20 @@ public class Elevador {
                 andar,
                 direcao,
                 false,
-                proximaOrdemChegada++
-        );
+                proximaOrdemChegada++);
 
         adicionarRequisicao(requisicao);
     }
 
     public void adicionarRequisicao(Requisicao requisicao) {
+
         if (requisicao == null) {
             throw new IllegalArgumentException(
                     "A requisição não pode ser nula.");
         }
 
         validarAndar(requisicao.getAndar());
+
         requisicoesPendentes.add(requisicao);
     }
 
@@ -147,7 +173,33 @@ public class Elevador {
         requisicoesPendentes.remove(requisicao);
     }
 
+    public void adicionarObservador(ObservadorElevador observador) {
+
+        if (observador == null) {
+            throw new IllegalArgumentException(
+                    "O observador não pode ser nulo.");
+        }
+
+        if (!observadores.contains(observador)) {
+            observadores.add(observador);
+        }
+    }
+
+    public void removerObservador(ObservadorElevador observador) {
+        observadores.remove(observador);
+    }
+
+    private void notificarObservadores() {
+
+        String descricaoEstado = estado.getDescricao();
+
+        for (ObservadorElevador observador : observadores) {
+            observador.atualizar(andarAtual, descricaoEstado);
+        }
+    }
+
     private void validarAndar(int andar) {
+
         if (andar < andarMinimo || andar > andarMaximo) {
             throw new IllegalArgumentException(
                     "Andar inválido: " + andar);

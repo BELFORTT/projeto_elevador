@@ -28,12 +28,12 @@ public class EstadoParado implements EstadoElevador {
 
     @Override
     public void abrirPorta() {
-        elevador.getPorta().abrir();
+        elevador.abrirPortaFisicamente();
     }
 
     @Override
     public void fecharPorta() {
-        elevador.getPorta().fechar();
+        elevador.fecharPortaFisicamente();
     }
 
     @Override

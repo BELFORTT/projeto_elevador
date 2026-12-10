@@ -1,6 +1,10 @@
 package br.edu.ifpb.elevador.mediator;
 
 import br.edu.ifpb.elevador.model.Direcao;
+import br.edu.ifpb.elevador.model.Requisicao;
+import br.edu.ifpb.elevador.observer.ObservadorElevador;
+
+import java.util.List;
 import java.util.Objects;
 
 public class CentralDeComunicacao {
@@ -37,5 +41,17 @@ public class CentralDeComunicacao {
 
     public String consultarEstado() {
         return comandoElevador.consultarEstado();
+    }
+
+    public List<Requisicao> consultarRequisicoesPendentes() {
+        return comandoElevador.consultarRequisicoesPendentes();
+    }
+
+    public void adicionarObservador(ObservadorElevador observador) {
+        comandoElevador.adicionarObservador(observador);
+    }
+
+    public void removerObservador(ObservadorElevador observador) {
+        comandoElevador.removerObservador(observador);
     }
 }

@@ -34,7 +34,7 @@ public class EstadoDescendo implements EstadoElevador {
 
     @Override
     public void fecharPorta() {
-        elevador.getPorta().fechar();
+        elevador.fecharPortaFisicamente();
     }
 
     @Override

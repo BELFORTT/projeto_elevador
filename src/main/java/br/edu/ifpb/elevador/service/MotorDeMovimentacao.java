@@ -43,8 +43,7 @@ public class MotorDeMovimentacao {
                     direcaoAtual,
                     elevador.getAndarMinimo(),
                     elevador.getAndarMaximo(),
-                    elevador.getRequisicoesPendentes()
-            );
+                    elevador.getRequisicoesPendentes());
 
             if (proxima == null) {
                 if (escalonador instanceof SCANEscalonador) {
@@ -98,6 +97,10 @@ public class MotorDeMovimentacao {
     }
 
     private void avancarAteExtremo() {
+
+        if (direcaoAtual == Direcao.PARADO) {
+            direcaoAtual = Direcao.SUBINDO;
+        }
 
         int extremo = direcaoAtual == Direcao.SUBINDO
                 ? elevador.getAndarMaximo()

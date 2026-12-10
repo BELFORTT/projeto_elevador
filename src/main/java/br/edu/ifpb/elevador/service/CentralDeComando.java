@@ -1,8 +1,12 @@
 package br.edu.ifpb.elevador.service;
 
+import java.util.List;
+
 import br.edu.ifpb.elevador.mediator.ComandoElevador;
 import br.edu.ifpb.elevador.model.Direcao;
 import br.edu.ifpb.elevador.model.Elevador;
+import br.edu.ifpb.elevador.model.Requisicao;
+import br.edu.ifpb.elevador.observer.ObservadorElevador;
 
 public class CentralDeComando implements ComandoElevador {
 
@@ -77,6 +81,21 @@ public class CentralDeComando implements ComandoElevador {
     @Override
     public String consultarEstado() {
         return elevador.getEstado().getDescricao();
+    }
+
+    @Override
+    public List<Requisicao> consultarRequisicoesPendentes() {
+        return elevador.getRequisicoesPendentes();
+    }
+
+    @Override
+    public void adicionarObservador(ObservadorElevador observador) {
+        elevador.adicionarObservador(observador);
+    }
+
+    @Override
+    public void removerObservador(ObservadorElevador observador) {
+        elevador.removerObservador(observador);
     }
 
     private void validarAndar(int andar) {

@@ -1,6 +1,10 @@
 package br.edu.ifpb.elevador.mediator;
 
 import br.edu.ifpb.elevador.model.Direcao;
+import br.edu.ifpb.elevador.model.Requisicao;
+import br.edu.ifpb.elevador.observer.ObservadorElevador;
+
+import java.util.List;
 
 public interface ComandoElevador {
 
@@ -11,4 +15,10 @@ public interface ComandoElevador {
     int consultarAndarAtual();
 
     String consultarEstado();
+
+    List<Requisicao> consultarRequisicoesPendentes();
+
+    void adicionarObservador(ObservadorElevador observador);
+
+    void removerObservador(ObservadorElevador observador);
 }

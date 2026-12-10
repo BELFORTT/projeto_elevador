@@ -1,4 +1,4 @@
 propriedade;valor
 quantidade_pavimentos;10
 andar_inicial;5
-algoritmo;SCAN
+algoritmo;SSTF
