@@ -1,4 +1,8 @@
+
 package br.edu.ifpb.elevador.app;
+
+import br.edu.ifpb.elevador.io.ConfiguracaoCenario;
+import br.edu.ifpb.elevador.io.LeitorCSV;
 
 import java.util.logging.Logger;
 
@@ -9,9 +13,16 @@ public class Main {
 
     public static void main(String[] args) {
 
-        LOGGER.info("==================================");
-        LOGGER.info(" CENTRAL DE COMANDO DE ELEVADOR");
-        LOGGER.info("==================================");
-        LOGGER.info("Sistema iniciado com sucesso!");
+        LeitorCSV leitor = new LeitorCSV();
+
+        ConfiguracaoCenario configuracao = leitor.lerConfiguracao();
+
+        LOGGER.info("Configuração carregada com sucesso!");
+        LOGGER.info("Quantidade de pavimentos: "
+                + configuracao.getQuantidadePavimentos());
+        LOGGER.info("Andar inicial: "
+                + configuracao.getAndarInicial());
+        LOGGER.info("Algoritmo: "
+                + configuracao.getAlgoritmo());
     }
 }

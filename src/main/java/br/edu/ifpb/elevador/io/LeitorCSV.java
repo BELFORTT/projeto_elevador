@@ -1,0 +1,131 @@
+
+package br.edu.ifpb.elevador.io;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+public class LeitorCSV {
+
+    public ConfiguracaoCenario lerConfiguracao() {
+
+        InputStream arquivo = getClass().getClassLoader().getResourceAsStream("cenarios/configuracao.csv");
+
+        if (arquivo == null) {
+            throw new IllegalStateException(
+                    "Arquivo configuracao.csv não encontrado"
+            );
+        }
+
+        try (BufferedReader leitor = new BufferedReader(
+                new InputStreamReader(arquivo, StandardCharsets.UTF_8))) {
+
+            String cabecalho = leitor.readLine();
+
+            if (cabecalho == null || !cabecalho.trim().equals("propriedade;valor")) {
+                throw new IllegalArgumentException(
+                        "Cabeçalho inválido no arquivo de configuração"
+                );
+            }
+
+            int quantidadePavimentos = 0;
+            int andarInicial = 0;
+            String algoritmo = null;
+
+            boolean encontrouQuantidade = false;
+            boolean encontrouAndar = false;
+            boolean encontrouAlgoritmo = false;
+
+            String linha;
+
+            while ((linha = leitor.readLine()) != null) {
+
+                if (linha.isBlank()) {
+                    continue;
+                }
+
+                String[] dados = linha.split(";", -1);
+
+                if (dados.length != 2) {
+                    throw new IllegalArgumentException(
+                            "Linha inválida no arquivo de configuração: " + linha
+                    );
+                }
+
+                String propriedade = dados[0].trim();
+                String valor = dados[1].trim();
+
+                if (valor.isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "Valor vazio para a propriedade: " + propriedade
+                    );
+                }
+
+                switch (propriedade) {
+
+                    case "quantidade_pavimentos":
+                        if (encontrouQuantidade) {
+                            throw new IllegalArgumentException(
+                                    "Propriedade duplicada: " + propriedade
+                            );
+                        }
+
+                        quantidadePavimentos = Integer.parseInt(valor);
+                        encontrouQuantidade = true;
+                        break;
+
+                    case "andar_inicial":
+                        if (encontrouAndar) {
+                            throw new IllegalArgumentException(
+                                    "Propriedade duplicada: " + propriedade
+                            );
+                        }
+
+                        andarInicial = Integer.parseInt(valor);
+                        encontrouAndar = true;
+                        break;
+
+                    case "algoritmo":
+                        if (encontrouAlgoritmo) {
+                            throw new IllegalArgumentException(
+                                    "Propriedade duplicada: " + propriedade
+                            );
+                        }
+
+                        algoritmo = valor;
+                        encontrouAlgoritmo = true;
+                        break;
+
+                    default:
+                        throw new IllegalArgumentException(
+                                "Propriedade desconhecida: " + propriedade
+                        );
+                }
+            }
+
+            if (!encontrouQuantidade || !encontrouAndar || !encontrouAlgoritmo) {
+                throw new IllegalArgumentException(
+                        "O arquivo de configuração possui propriedades obrigatórias ausentes."
+                );
+            }
+
+            return new ConfiguracaoCenario(
+                    quantidadePavimentos,
+                    andarInicial,
+                    algoritmo
+            );
+
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Erro ao ler o arquivo de configuração", e
+            );
+
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "Valor numérico inválido no arquivo de configuração", e
+            );
+        }
+    }
+}
