@@ -1,0 +1,351 @@
+@startuml diagrama-classes
+title Diagrama de Classes - Central de Comando de Elevador
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+left to right direction
+
+package "app" {
+    class Main {
+        + {static} main(args : String[]) : void
+        - {static} executarCenarioPrincipal(config : ConfiguracaoCenario, requisicoes : List<Requisicao>, factory : EscalonadorFactory) : void
+        - {static} compararAlgoritmos(config : ConfiguracaoCenario, requisicoes : List<Requisicao>, factory : EscalonadorFactory) : void
+        - {static} demonstrarOperacaoPartindoDoTerreo(pavimentos : int, factory : EscalonadorFactory) : void
+    }
+}
+
+package "io" {
+    class ConfiguracaoCenario {
+        - quantidadePavimentos : int
+        - andarInicial : int
+        - algoritmo : String
+        + getQuantidadePavimentos() : int
+        + getAndarInicial() : int
+        + getAlgoritmo() : String
+    }
+
+    class LeitorCSV {
+        + lerConfiguracao() : ConfiguracaoCenario
+        + lerConfiguracao(caminhoRecurso : String) : ConfiguracaoCenario
+        + lerRequisicoes() : List<Requisicao>
+        + lerRequisicoes(caminhoRecurso : String) : List<Requisicao>
+    }
+}
+
+package "mediator <<Mediator - RF15>>" #EFF6FF {
+    interface ComandoElevador {
+        + registrarDestinoInterno(andar : int) : void
+        + registrarChamadaExterna(andar : int, direcao : Direcao) : void
+        + abrirPorta() : void
+        + fecharPorta() : void
+        + consultarAndarAtual() : int
+        + consultarEstado() : String
+        + isPortaAberta() : boolean
+        + consultarRequisicoesPendentes() : List<Requisicao>
+        + adicionarObservador(observador : ObservadorElevador) : void
+        + removerObservador(observador : ObservadorElevador) : void
+    }
+
+    interface MediadorPaineis {
+        + registrarSupervisao(painel : PainelSupervisao) : void
+        + enviarDestinoInterno(origem : String, andar : int) : void
+        + enviarChamadaExterna(origem : String, andar : int, direcao : Direcao) : void
+        + solicitarAberturaPorta(origem : String) : void
+        + solicitarFechamentoPorta(origem : String) : void
+        + consultarAndarAtual() : int
+        + consultarEstado() : String
+        + isPortaAberta() : boolean
+        + consultarRequisicoesPendentes() : List<Requisicao>
+        + consultarHistoricoComandos() : List<String>
+        + adicionarObservador(observador : ObservadorElevador) : void
+        + removerObservador(observador : ObservadorElevador) : void
+    }
+
+    class CentralDeComunicacao {
+        - comandoElevador : ComandoElevador
+        - supervisores : List<PainelSupervisao>
+        - historicoComandos : List<String>
+        - despachar(origem : String, comando : Comando) : void
+    }
+
+    class PainelCabine {
+        - mediador : MediadorPaineis
+        + selecionarAndar(andar : int) : void
+        + pressionarAbrirPorta() : void
+        + pressionarFecharPorta() : void
+    }
+
+    class PainelPavimento {
+        - mediador : MediadorPaineis
+        + pressionarSubir(andar : int) : void
+        + pressionarDescer(andar : int) : void
+    }
+
+    class PainelSupervisao {
+        - mediador : MediadorPaineis
+        - avisos : List<String>
+        - andarAtual : int
+        - estadoAtual : String
+        - portaAberta : boolean
+        + registrarDestinoInterno(andar : int) : void
+        + registrarChamadaExterna(andar : int, direcao : Direcao) : void
+        + abrirPorta() : void
+        + fecharPorta() : void
+        + consultarAndarAtual() : int
+        + consultarEstado() : String
+        + isPortaAberta() : boolean
+        + consultarRequisicoesPendentes() : List<Requisicao>
+        + consultarAvisos() : List<String>
+        + atualizar(evento : EventoElevador) : void
+        ~ sincronizarEstado() : void
+        ~ registrarAviso(aviso : String) : void
+    }
+}
+
+package "observer <<Observer>>" #ECFDF5 {
+    class EventoElevador <<record>> {
+        + andar : int
+        + estado : String
+        + portaAberta : boolean
+        + fila : List<Requisicao>
+        + detalhe : String
+    }
+
+    interface ObservadorElevador {
+        + atualizar(evento : EventoElevador) : void
+    }
+
+    class PainelMonitoramento {
+        - eventos : List<EventoElevador>
+        + atualizar(evento : EventoElevador) : void
+        + getEventos() : List<EventoElevador>
+        + limpar() : void
+    }
+}
+
+package "command <<Command>>" #FFFBEB {
+    interface Comando {
+        + executar() : void
+        + descrever() : String
+    }
+
+    class SolicitarAndarCommand {
+        - central : ComandoElevador
+        - andar : int
+    }
+
+    class ChamarElevadorCommand {
+        - central : ComandoElevador
+        - andar : int
+        - direcao : Direcao
+    }
+
+    class AbrirPortaCommand {
+        - central : ComandoElevador
+    }
+
+    class FecharPortaCommand {
+        - central : ComandoElevador
+    }
+}
+
+package "service" {
+    class CentralDeComando {
+        - elevador : Elevador
+    }
+
+    class MotorDeMovimentacao {
+        - elevador : Elevador
+        - escalonador : Escalonador
+        - percurso : List<Integer>
+        - paradas : List<Integer>
+        - direcaoAtual : Direcao
+        + setEscalonador(escalonador : Escalonador) : void
+        + executarSimulacao() : List<Integer>
+        + getPercurso() : List<Integer>
+        + getParadas() : List<Integer>
+        + getDistanciaPercorrida() : int
+    }
+}
+
+package "model" #F1F5F9 {
+    enum Direcao {
+        SUBINDO
+        DESCENDO
+        NENHUMA
+    }
+
+    class Porta {
+        - aberta : boolean
+        + isAberta() : boolean
+        + isFechada() : boolean
+        + abrir() : void
+        + fechar() : void
+    }
+
+    class Requisicao {
+        - andar : int
+        - direcaoDesejada : Direcao
+        - origemInterna : boolean
+        - ordemChegada : long
+        - ciclosEspera : int
+        + incrementarEspera() : void
+        + mesmaSolicitacao(outra : Requisicao) : boolean
+        + etiqueta() : String
+    }
+
+    class Elevador {
+        - andarMinimo : int
+        - andarMaximo : int
+        - andarAtual : int
+        - porta : Porta
+        - estado : EstadoElevador
+        - requisicoesPendentes : List<Requisicao>
+        - observadores : List<ObservadorElevador>
+        - proximaOrdemChegada : long
+        + Elevador(quantidadePavimentos : int)
+        + Elevador(quantidadePavimentos : int, andarInicial : int)
+        + solicitarAndar(andar : int) : void
+        + chamarElevador(andar : int, direcao : Direcao) : void
+        + abrirPorta() : void
+        + fecharPorta() : void
+        + iniciarSubida() : void
+        + iniciarDescida() : void
+        + mover() : void
+        + parar(abrirPorta : boolean) : void
+        + avancarUmAndar() : void
+        + recuarUmAndar() : void
+        + alterarEstado(novoEstado : EstadoElevador, detalhe : String) : void
+        + registrarRequisicaoInterna(andar : int) : void
+        + registrarRequisicaoExterna(andar : int, direcao : Direcao) : void
+        + adicionarRequisicao(requisicao : Requisicao) : void
+        + atenderRequisicoes(alvo : Requisicao, direcaoMovimento : Direcao, filtrarDirecao : boolean) : List<Requisicao>
+        + envelhecerRequisicoes() : void
+        + adicionarObservador(observador : ObservadorElevador) : void
+        + removerObservador(observador : ObservadorElevador) : void
+        + notificar(detalhe : String) : void
+    }
+}
+
+package "state <<State>>" #F5F3FF {
+    interface EstadoElevador {
+        + solicitarAndar(andar : int) : void
+        + chamarElevador(andar : int, direcao : Direcao) : void
+        + abrirPorta() : void
+        + fecharPorta() : void
+        + iniciarSubida() : void
+        + iniciarDescida() : void
+        + mover() : void
+        + parar(abrirPorta : boolean) : void
+        + getDescricao() : String
+    }
+
+    abstract class EstadoBase {
+        # elevador : Elevador
+        # porta : Porta
+        # finalizarMovimento(abrirPorta : boolean) : void
+    }
+
+    class EstadoParado
+    class EstadoSubindo
+    class EstadoDescendo
+}
+
+package "strategy <<Strategy>>" #F0FDFA {
+    interface Escalonador {
+        + selecionarProximaRequisicao(andarAtual : int, direcaoAtual : Direcao, pavimentoMinimo : int, pavimentoMaximo : int, requisicoesPendentes : List<Requisicao>) : Requisicao
+        + percorreAteExtremo() : boolean
+        + consideraDirecaoNaParada() : boolean
+    }
+
+    class ValidacaoEscalonador <<final>> {
+        ~ {static} validar(andarAtual : int, pavimentoMinimo : int, pavimentoMaximo : int, requisicoesPendentes : List<Requisicao>) : void
+    }
+
+    class FCFSEscalonador
+    class SSTFEscalonador
+    class SCANEscalonador
+    class HibridoEscalonador {
+        - limiteEsperaStarvation : int
+        - escalonadorBase : Escalonador
+        - escalonadorProximidade : Escalonador
+    }
+}
+
+package "factory <<Simple Factory>>" #FFF1F2 {
+    class EscalonadorFactory {
+        - {static} LIMITE_PADRAO_STARVATION : int = 4
+        + criarEscalonador(tipoAlgoritmo : String) : Escalonador
+    }
+}
+
+package "exception" #FEF2F2 {
+    class EscalonadorException <<RuntimeException>> {
+        + EscalonadorException(mensagem : String)
+        + EscalonadorException(mensagem : String, causa : Throwable)
+    }
+}
+
+Main ..> LeitorCSV
+Main ..> EscalonadorFactory
+Main ..> PainelCabine
+Main ..> PainelPavimento
+Main ..> PainelSupervisao
+Main ..> MotorDeMovimentacao
+LeitorCSV ..> ConfiguracaoCenario
+LeitorCSV ..> Requisicao
+
+CentralDeComunicacao ..|> MediadorPaineis
+CentralDeComunicacao --> "1" ComandoElevador
+CentralDeComunicacao o--> "0..*" PainelSupervisao
+CentralDeComunicacao ..> Comando
+PainelCabine --> "1" MediadorPaineis
+PainelPavimento --> "1" MediadorPaineis
+PainelSupervisao --> "1" MediadorPaineis
+PainelSupervisao ..|> ObservadorElevador
+PainelMonitoramento ..|> ObservadorElevador
+PainelMonitoramento o--> "0..*" EventoElevador
+ObservadorElevador ..> EventoElevador
+
+SolicitarAndarCommand ..|> Comando
+ChamarElevadorCommand ..|> Comando
+AbrirPortaCommand ..|> Comando
+FecharPortaCommand ..|> Comando
+SolicitarAndarCommand --> "1" ComandoElevador
+ChamarElevadorCommand --> "1" ComandoElevador
+AbrirPortaCommand --> "1" ComandoElevador
+FecharPortaCommand --> "1" ComandoElevador
+
+CentralDeComando ..|> ComandoElevador
+CentralDeComando --> "1" Elevador
+MotorDeMovimentacao --> "1" Elevador
+MotorDeMovimentacao --> "1" Escalonador
+
+Elevador *--> "1" Porta
+Elevador o--> "0..*" Requisicao
+Elevador --> "1" EstadoElevador
+Elevador o--> "0..*" ObservadorElevador
+Elevador ..> EventoElevador
+Requisicao --> "1" Direcao
+
+EstadoBase ..|> EstadoElevador
+EstadoBase --> "1" Elevador
+EstadoBase --> "1" Porta
+EstadoParado --|> EstadoBase
+EstadoSubindo --|> EstadoBase
+EstadoDescendo --|> EstadoBase
+
+FCFSEscalonador ..|> Escalonador
+SSTFEscalonador ..|> Escalonador
+SCANEscalonador ..|> Escalonador
+HibridoEscalonador ..|> Escalonador
+HibridoEscalonador --> "2" Escalonador
+FCFSEscalonador ..> ValidacaoEscalonador
+SSTFEscalonador ..> ValidacaoEscalonador
+SCANEscalonador ..> ValidacaoEscalonador
+HibridoEscalonador ..> ValidacaoEscalonador
+ValidacaoEscalonador ..> EscalonadorException
+
+EscalonadorFactory ..> Escalonador
+EscalonadorFactory ..> EscalonadorException
+@enduml
