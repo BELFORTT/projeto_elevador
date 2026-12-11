@@ -1,40 +1,40 @@
 package br.edu.ifpb.elevador.state;
 
-import br.edu.ifpb.elevador.model.Direcao;
 import br.edu.ifpb.elevador.model.Elevador;
+import br.edu.ifpb.elevador.model.Porta;
 
-public class EstadoDescendo implements EstadoElevador {
+public class EstadoDescendo extends EstadoBase {
 
-    private final Elevador elevador;
-
-    public EstadoDescendo(Elevador elevador) {
-        if (elevador == null) {
-            throw new IllegalArgumentException(
-                    "O elevador não pode ser nulo.");
-        }
-
-        this.elevador = elevador;
-    }
-
-    @Override
-    public void solicitarAndar(int andar) {
-        elevador.registrarRequisicaoInterna(andar);
-    }
-
-    @Override
-    public void chamarElevador(int andar, Direcao direcao) {
-        elevador.registrarRequisicaoExterna(andar, direcao);
+    public EstadoDescendo(Elevador elevador, Porta porta) {
+        super(elevador, porta);
     }
 
     @Override
     public void abrirPorta() {
-        throw new IllegalStateException(
-                "Não é possível abrir a porta enquanto o elevador está descendo.");
+        throw new IllegalStateException("Não é possível abrir a porta enquanto o elevador está descendo.");
     }
 
     @Override
     public void fecharPorta() {
-        elevador.fecharPortaFisicamente();
+    }
+
+    @Override
+    public void iniciarSubida() {
+        throw new IllegalStateException("O elevador precisa parar antes de subir.");
+    }
+
+    @Override
+    public void iniciarDescida() {
+    }
+
+    @Override
+    public void mover() {
+        elevador.recuarUmAndar();
+    }
+
+    @Override
+    public void parar(boolean abrirPorta) {
+        finalizarMovimento(abrirPorta);
     }
 
     @Override

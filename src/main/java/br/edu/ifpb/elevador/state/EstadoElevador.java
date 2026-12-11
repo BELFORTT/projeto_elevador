@@ -11,5 +11,13 @@ public interface EstadoElevador {
 
     void fecharPorta();
 
+    void iniciarSubida();
+
+    void iniciarDescida();
+
+    void mover();
+
+    void parar(boolean abrirPorta);
+
     String getDescricao();
 }

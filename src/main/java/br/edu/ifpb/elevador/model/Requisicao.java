@@ -10,6 +10,9 @@ public class Requisicao {
     private int ciclosEspera;
 
     public Requisicao(int andar, Direcao direcaoDesejada, boolean origemInterna, long ordemChegada) {
+        if (ordemChegada <= 0) {
+            throw new IllegalArgumentException("A ordem de chegada deve ser positiva.");
+        }
         this.andar = andar;
         this.direcaoDesejada = direcaoDesejada != null ? direcaoDesejada : Direcao.NENHUMA;
         this.origemInterna = origemInterna;
@@ -39,6 +42,25 @@ public class Requisicao {
 
     public void incrementarEspera() {
         this.ciclosEspera++;
+    }
+
+    public boolean mesmaSolicitacao(Requisicao outra) {
+        return outra != null
+                && andar == outra.andar
+                && origemInterna == outra.origemInterna
+                && direcaoDesejada == outra.direcaoDesejada;
+    }
+
+    public String etiqueta() {
+        if (origemInterna) {
+            return String.valueOf(andar);
+        }
+        return andar + (direcaoDesejada == Direcao.SUBINDO ? "^" : "v");
+    }
+
+    @Override
+    public String toString() {
+        return etiqueta();
     }
 
     @Override
