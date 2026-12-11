@@ -1,37 +1,28 @@
-
 package br.edu.ifpb.elevador.command;
 
+import br.edu.ifpb.elevador.mediator.ComandoElevador;
 import br.edu.ifpb.elevador.model.Direcao;
-import br.edu.ifpb.elevador.service.CentralDeComando;
+
+import java.util.Objects;
 
 public class ChamarElevadorCommand implements Comando {
-
-    private final CentralDeComando central;
+    private final ComandoElevador central;
     private final int andar;
     private final Direcao direcao;
 
-    public ChamarElevadorCommand(
-            CentralDeComando central,
-            int andar,
-            Direcao direcao) {
-
-        if (central == null) {
-            throw new IllegalArgumentException(
-                    "A central de comando não pode ser nula");
-        }
-
-        if (direcao == null) {
-            throw new IllegalArgumentException(
-                    "A direção não pode ser nula");
-        }
-
-        this.central = central;
+    public ChamarElevadorCommand(ComandoElevador central, int andar, Direcao direcao) {
+        this.central = Objects.requireNonNull(central, "A central de comando não pode ser nula.");
+        this.direcao = Objects.requireNonNull(direcao, "A direção não pode ser nula.");
         this.andar = andar;
-        this.direcao = direcao;
     }
 
     @Override
     public void executar() {
-        central.chamarElevador(andar, direcao);
+        central.registrarChamadaExterna(andar, direcao);
+    }
+
+    @Override
+    public String descrever() {
+        return "chamada andar " + andar + " (" + direcao + ")";
     }
 }

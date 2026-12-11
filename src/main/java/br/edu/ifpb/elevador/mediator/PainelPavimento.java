@@ -1,24 +1,21 @@
 package br.edu.ifpb.elevador.mediator;
 
 import br.edu.ifpb.elevador.model.Direcao;
+
 import java.util.Objects;
 
 public class PainelPavimento {
+    private final MediadorPaineis mediador;
 
-    private final CentralDeComunicacao mediador;
-
-    public PainelPavimento(CentralDeComunicacao mediador) {
-        this.mediador = Objects.requireNonNull(
-                mediador,
-                "O mediador não pode ser nulo."
-        );
+    public PainelPavimento(MediadorPaineis mediador) {
+        this.mediador = Objects.requireNonNull(mediador, "O mediador não pode ser nulo.");
     }
 
     public void pressionarSubir(int andar) {
-        mediador.chamarElevador(andar, Direcao.SUBINDO);
+        mediador.enviarChamadaExterna("Pavimento " + andar, andar, Direcao.SUBINDO);
     }
 
     public void pressionarDescer(int andar) {
-        mediador.chamarElevador(andar, Direcao.DESCENDO);
+        mediador.enviarChamadaExterna("Pavimento " + andar, andar, Direcao.DESCENDO);
     }
 }

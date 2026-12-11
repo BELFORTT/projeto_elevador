@@ -1,24 +1,25 @@
 package br.edu.ifpb.elevador.command;
 
-import br.edu.ifpb.elevador.service.CentralDeComando;
+import br.edu.ifpb.elevador.mediator.ComandoElevador;
+
+import java.util.Objects;
 
 public class SolicitarAndarCommand implements Comando {
-    private final CentralDeComando central;
+    private final ComandoElevador central;
     private final int andar;
 
-    public SolicitarAndarCommand(CentralDeComando central, int andar) {
-
-        if (central == null) {
-            throw new IllegalArgumentException(
-                "A central de comando não pode ser nula"
-            );
-        }
-        this.central = central;
+    public SolicitarAndarCommand(ComandoElevador central, int andar) {
+        this.central = Objects.requireNonNull(central, "A central de comando não pode ser nula.");
         this.andar = andar;
     }
 
-    @Override 
+    @Override
     public void executar() {
-        central.solicitarAndar(andar);
+        central.registrarDestinoInterno(andar);
+    }
+
+    @Override
+    public String descrever() {
+        return "andar " + andar;
     }
 }

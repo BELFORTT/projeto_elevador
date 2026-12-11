@@ -1,19 +1,23 @@
 package br.edu.ifpb.elevador.command;
 
-import br.edu.ifpb.elevador.service.CentralDeComando;
+import br.edu.ifpb.elevador.mediator.ComandoElevador;
+
+import java.util.Objects;
 
 public class FecharPortaCommand implements Comando {
-    private final CentralDeComando central;
+    private final ComandoElevador central;
 
-    public FecharPortaCommand(CentralDeComando central) {
-        if (central == null) {
-            throw new IllegalArgumentException("A central não pode ser nula");
-        }
-        this.central = central;
+    public FecharPortaCommand(ComandoElevador central) {
+        this.central = Objects.requireNonNull(central, "A central de comando não pode ser nula.");
     }
 
-    @Override 
+    @Override
     public void executar() {
         central.fecharPorta();
+    }
+
+    @Override
+    public String descrever() {
+        return "fechar porta";
     }
 }
