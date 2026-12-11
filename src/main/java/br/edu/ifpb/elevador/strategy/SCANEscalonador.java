@@ -1,6 +1,5 @@
 package br.edu.ifpb.elevador.strategy;
 
-import br.edu.ifpb.elevador.exception.EscalonadorException;
 import br.edu.ifpb.elevador.model.Direcao;
 import br.edu.ifpb.elevador.model.Requisicao;
 
@@ -16,33 +15,15 @@ public class SCANEscalonador implements Escalonador {
             int pavimentoMinimo,
             int pavimentoMaximo,
             List<Requisicao> requisicoesPendentes) {
-
-        if (requisicoesPendentes == null) {
-            throw new EscalonadorException(
-                    "A lista de requisições não pode ser nula.");
-        }
-
-        if (pavimentoMinimo > pavimentoMaximo
-                || andarAtual < pavimentoMinimo
-                || andarAtual > pavimentoMaximo) {
-            throw new EscalonadorException(
-                    "Configuração de pavimentos ou andar atual inválida.");
-        }
+        ValidacaoEscalonador.validar(andarAtual, pavimentoMinimo, pavimentoMaximo, requisicoesPendentes);
 
         if (requisicoesPendentes.isEmpty()) {
             return null;
         }
 
-        Direcao direcaoEfetiva = direcaoAtual;
+        Direcao sentido = direcaoAtual == Direcao.DESCENDO ? Direcao.DESCENDO : Direcao.SUBINDO;
 
-        if (direcaoEfetiva == null
-                || direcaoEfetiva == Direcao.PARADO
-                || direcaoEfetiva == Direcao.NENHUMA) {
-            direcaoEfetiva = Direcao.SUBINDO;
-        }
-
-        if (direcaoEfetiva == Direcao.SUBINDO) {
-
+        if (sentido == Direcao.SUBINDO) {
             return requisicoesPendentes.stream()
                     .filter(r -> r.getAndar() >= andarAtual)
                     .min(Comparator
@@ -54,10 +35,13 @@ public class SCANEscalonador implements Escalonador {
         return requisicoesPendentes.stream()
                 .filter(r -> r.getAndar() <= andarAtual)
                 .min(Comparator
-                        .comparingInt(
-                                (Requisicao r) ->
-                                        Math.abs(r.getAndar() - andarAtual))
+                        .comparingInt(Requisicao::getAndar).reversed()
                         .thenComparingLong(Requisicao::getOrdemChegada))
                 .orElse(null);
+    }
+
+    @Override
+    public boolean percorreAteExtremo() {
+        return true;
     }
 }

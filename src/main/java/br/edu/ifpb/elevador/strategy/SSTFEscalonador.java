@@ -1,7 +1,5 @@
-
 package br.edu.ifpb.elevador.strategy;
 
-import br.edu.ifpb.elevador.exception.EscalonadorException;
 import br.edu.ifpb.elevador.model.Direcao;
 import br.edu.ifpb.elevador.model.Requisicao;
 
@@ -17,60 +15,22 @@ public class SSTFEscalonador implements Escalonador {
             int pavimentoMinimo,
             int pavimentoMaximo,
             List<Requisicao> requisicoesPendentes) {
+        ValidacaoEscalonador.validar(andarAtual, pavimentoMinimo, pavimentoMaximo, requisicoesPendentes);
 
-        if (requisicoesPendentes == null) {
-            throw new EscalonadorException(
-                    "A lista de requisições não pode ser nula.");
-        }
-
-        if (pavimentoMinimo > pavimentoMaximo
-                || andarAtual < pavimentoMinimo
-                || andarAtual > pavimentoMaximo) {
-            throw new EscalonadorException(
-                    "Configuração de pavimentos ou andar atual inválida.");
-        }
-
-        if (requisicoesPendentes.isEmpty()) {
-            return null;
-        }
-
-        for (Requisicao requisicao : requisicoesPendentes) {
-            if (requisicao == null
-                    || requisicao.getAndar() < pavimentoMinimo
-                    || requisicao.getAndar() > pavimentoMaximo) {
-                throw new EscalonadorException(
-                        "Existe uma requisição inválida na lista.");
-            }
-        }
-
-        Direcao direcaoPreferencial =
-                (direcaoAtual == Direcao.DESCENDO)
-                        ? Direcao.DESCENDO
-                        : Direcao.SUBINDO;
+        Direcao preferencia = direcaoAtual == Direcao.DESCENDO ? Direcao.DESCENDO : Direcao.SUBINDO;
 
         return requisicoesPendentes.stream()
                 .min(Comparator
-                        .comparingInt((Requisicao r) ->
-                                Math.abs(r.getAndar() - andarAtual))
-                        .thenComparingInt(r ->
-                                prioridadeDirecao(
-                                        r.getAndar(),
-                                        andarAtual,
-                                        direcaoPreferencial))
+                        .comparingInt((Requisicao r) -> Math.abs(r.getAndar() - andarAtual))
+                        .thenComparingInt(r -> pesoDirecao(r.getAndar(), andarAtual, preferencia))
                         .thenComparingLong(Requisicao::getOrdemChegada))
                 .orElse(null);
     }
 
-    private int prioridadeDirecao(
-            int andarRequisicao,
-            int andarAtual,
-            Direcao direcaoPreferencial) {
-
-        boolean mesmaDirecao =
-                direcaoPreferencial == Direcao.SUBINDO
-                        ? andarRequisicao >= andarAtual
-                        : andarRequisicao <= andarAtual;
-
-        return mesmaDirecao ? 0 : 1;
+    private int pesoDirecao(int andarDestino, int andarAtual, Direcao preferencia) {
+        boolean mesmoSentido = preferencia == Direcao.SUBINDO
+                ? andarDestino >= andarAtual
+                : andarDestino <= andarAtual;
+        return mesmoSentido ? 0 : 1;
     }
 }
